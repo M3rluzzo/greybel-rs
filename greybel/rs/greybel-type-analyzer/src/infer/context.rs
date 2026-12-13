@@ -360,7 +360,10 @@ impl Inference<'_> {
 
         let ast = self.documents[data.site.document as usize].ast;
         let NodeKind::Function(declaration) = ast.kind(data.site.node) else {
-            unreachable!("functions are function nodes")
+            // Top-level module scopes use `ast.root()` (`NodeKind::Chunk`) as their site node.
+            let uses = BindingUse::default();
+            self.binding_use.insert(data.site, uses);
+            return uses;
         };
         let mut search = BindingSearch {
             ast,
